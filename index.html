@@ -4,12 +4,209 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="./src/output.css" />
-  <title>Mi Ciclo — PWA</title>
+  <title>Mi Ciclo — Seguimiento</title>
 </head>
-<body class="bg-rose-50 text-slate-800 min-h-screen flex items-center justify-center p-4">
-  <main class="max-w-sm w-full bg-white rounded-2xl shadow-sm border border-rose-100 p-6 text-center space-y-2">
-    <h1 class="text-2xl font-bold text-rose-600">Mi Ciclo</h1>
-    <p class="text-sm text-slate-500">Despliegue automático y Tailwind funcionando.</p>
-  </main>
+<body class="bg-rose-50/70 text-slate-800 min-h-screen pb-10">
+  <div class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Barra superior -->
+    <header class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-rose-600 tracking-tight">Mi Ciclo</h1>
+        <p id="header-today" class="text-xs text-slate-500 capitalize"></p>
+      </div>
+      <button
+        id="btn-open-settings"
+        type="button"
+        class="px-3 py-1.5 text-xs font-medium bg-white text-slate-700 border border-rose-200 rounded-xl shadow-xs hover:bg-rose-50 active:scale-95 transition"
+      >
+        Ajustes y respaldo
+      </button>
+    </header>
+
+    <!-- Tarjeta de resumen / estado actual -->
+    <section id="summary-card" class="bg-white rounded-2xl shadow-xs border border-rose-100 p-4 space-y-3">
+      <!-- Se renderiza dinámicamente desde app.js -->
+    </section>
+
+    <!-- Calendario mensual -->
+    <section class="bg-white rounded-2xl shadow-xs border border-rose-100 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <button
+          id="btn-prev-month"
+          type="button"
+          aria-label="Mes anterior"
+          class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition"
+        >
+          &larr;
+        </button>
+
+        <div class="text-center">
+          <h2 id="calendar-month-label" class="text-sm font-semibold text-slate-800 capitalize"></h2>
+          <button id="btn-go-today" type="button" class="text-[11px] font-medium text-rose-600 hover:underline">
+            Ir a hoy
+          </button>
+        </div>
+
+        <button
+          id="btn-next-month"
+          type="button"
+          aria-label="Mes siguiente"
+          class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition"
+        >
+          &rarr;
+        </button>
+      </div>
+
+      <!-- Encabezado de días (Lunes a Domingo) -->
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 pt-1">
+        <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+
+      <!-- Celdas del calendario -->
+      <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+      <!-- Leyenda compacta -->
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Periodo
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full border-2 border-dashed border-rose-400"></span> Estimado
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-teal-200 border border-teal-400"></span> Fértil
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Síntoma/nota
+        </span>
+      </div>
+    </section>
+
+    <!-- Editor del día seleccionado -->
+    <section class="bg-white rounded-2xl shadow-xs border border-rose-100 p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Registro del día</p>
+          <h3 id="editor-date-label" class="text-sm font-semibold text-slate-800 capitalize"></h3>
+        </div>
+        <button
+          id="btn-delete-log"
+          type="button"
+          class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition"
+        >
+          Borrar día
+        </button>
+      </div>
+
+      <form id="day-form" class="space-y-4">
+        <!-- Flujo -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600">Flujo menstrual</label>
+          <div id="flow-options" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- Síntomas -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600">Síntomas</label>
+          <div id="symptom-options" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Estado de ánimo -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600">Estado de ánimo</label>
+          <div id="mood-options" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Nota libre -->
+        <div class="space-y-1.5">
+          <label for="input-note" class="block text-xs font-semibold text-slate-600">Notas</label>
+          <textarea
+            id="input-note"
+            rows="2"
+            placeholder="Medicamentos, sueño, comentarios..."
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold shadow-xs hover:bg-rose-700 active:scale-[0.99] transition"
+        >
+          Guardar registro
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Modal de Ajustes y Respaldo -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-5 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-800">Ajustes y respaldo</h2>
+        <button id="btn-close-settings" type="button" class="text-sm text-slate-500 hover:text-slate-800 px-2 py-1">
+          Cerrar
+        </button>
+      </div>
+
+      <!-- Valores base del ciclo -->
+      <form id="settings-form" class="space-y-3">
+        <p class="text-xs text-slate-500">
+          Estos valores se usan cuando aún no hay suficientes ciclos registrados para calcular tu promedio real.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="set-cycle" class="block text-[11px] font-semibold text-slate-600 mb-1">Ciclo (días)</label>
+            <input id="set-cycle" type="number" min="15" max="60" required class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="set-period" class="block text-[11px] font-semibold text-slate-600 mb-1">Periodo (días)</label>
+            <input id="set-period" type="number" min="1" max="15" required class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="set-luteal" class="block text-[11px] font-semibold text-slate-600 mb-1">Fase lútea</label>
+            <input id="set-luteal" type="number" min="10" max="18" required class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-sm" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition">
+          Guardar ajustes
+        </button>
+      </form>
+
+      <!-- Exportar / Importar JSON -->
+      <div class="border-t border-slate-100 pt-4 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500">Copia de seguridad local</h3>
+        <p class="text-xs text-slate-500">
+          Tus datos solo viven en este dispositivo. Exporta un archivo JSON de vez en cuando para respaldarlos.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="btn-export-json"
+            type="button"
+            class="py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition"
+          >
+            Exportar JSON
+          </button>
+          <label
+            for="input-import-json"
+            class="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold text-center cursor-pointer hover:bg-slate-100 transition"
+          >
+            Importar JSON
+          </label>
+          <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmación -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-md"
+  ></div>
+
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>
